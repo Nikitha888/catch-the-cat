@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4CAF50">
+<title>Catch the Cat Game</title>
+
+<style>
+body{
+  text-align:center;
+  font-family:Arial;
+  background:#f0f8ff;
+}
+
+/* Game Area */
+#gameArea{
+  width:500px;
+  height:350px;
+  border:3px solid black;
+  margin:auto;
+  position:relative;
+  overflow:hidden;
+  background:#e6f7ff;
+}
+
+/* Cartoon Cat */
+.cat{
+  position:absolute;
+  cursor:pointer;
+  font-size:60px;
+  user-select:none;
+  transition:left 1.5s linear, top 1.5s linear; /* smoother faster move */
+}
+
+/* Reward message */
+#reward{
+  position:absolute;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:28px;
+  color:green;
+  display:none;
+}
+
+button{
+  padding:10px 18px;
+  margin:10px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+  background:#4CAF50;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🐱 Catch the Cat</h2>
+
+<button id="startBtn">Start Game</button>
+<button id="stopBtn">Stop Game</button>
+
+<h3>Score: <span id="score">0</span></h3>
+
+<div id="gameArea">
+  <div id="reward">⭐ Good Job!</div>
+</div>
+
+<script>
+
+let score = 0
+let cat = null
+let moveTimer
+let gameRunning = false
+
+const gameArea = document.getElementById("gameArea")
+const reward = document.getElementById("reward")
+const startBtn = document.getElementById("startBtn")
+const stopBtn = document.getElementById("stopBtn")
+
+/* ⭐ CATCH SOUND */
+const catchSound = new Audio("dragon-studio-pop-402324.mp3")
+catchSound.preload = "auto"
+catchSound.volume = 0.8
+
+/* ⭐ YOUR UPLOADED BACKGROUND MUSIC */
+const bgMusic = new Audio("chakong-kid-games-music-comedy-situation-soundtrack-play-arcade-283659.mp3")
+bgMusic.loop = true
+bgMusic.volume = 0.3
+
+
+startBtn.onclick = startGame
+stopBtn.onclick = stopGame
+
+
+function startGame(){
+
+  stopGame()
+
+  score = 0
+  document.getElementById("score").textContent = score
+  gameRunning = true
+
+  // unlock + play music (browser requirement)
+  bgMusic.currentTime = 0
+  bgMusic.play().catch(()=>{})
+
+  spawnCat()
+}
+
+
+// SPAWN CAT
+function spawnCat(){
+
+  if(!gameRunning) return
+
+  if(cat) cat.remove()
+
+  cat = document.createElement("div")
+  cat.textContent = "🐱"
+  cat.className = "cat"
+
+  gameArea.appendChild(cat)
+
+  moveCat()
+
+  cat.onclick = catchCat
+
+  /* smoother continuous movement */
+  moveTimer = setInterval(moveCat, 1800)
+}
+
+
+// WHEN CAT IS CAUGHT
+function catchCat(){
+
+  if(!gameRunning) return
+
+  score++
+  document.getElementById("score").textContent = score
+
+  catchSound.currentTime = 0
+  catchSound.play().catch(()=>{})
+
+  showReward()
+
+  cat.remove()
+  clearInterval(moveTimer)
+
+  setTimeout(spawnCat, 700)
+}
+
+
+// CAT MOVEMENT
+function moveCat(){
+
+  if(!cat) return
+
+  let maxX = gameArea.clientWidth - 80
+  let maxY = gameArea.clientHeight - 80
+
+  cat.style.left = Math.random()*maxX + "px"
+  cat.style.top = Math.random()*maxY + "px"
+}
+
+
+// REWARD MESSAGE
+function showReward(){
+  reward.style.display = "block"
+  setTimeout(()=>reward.style.display="none",700)
+}
+
+
+// STOP GAME
+function stopGame(){
+  gameRunning = false
+  if(cat) cat.remove()
+  clearInterval(moveTimer)
+  bgMusic.pause()
+}
+
+</script>
+
+</body>
+</html>
